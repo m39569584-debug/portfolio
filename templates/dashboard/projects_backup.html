@@ -1,0 +1,78 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Projects{% endblock %}
+{% block heading %}Projects{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{% if editing %}Edit project{% else %}Add project{% endif %}</h2>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Save</button>
+    {% if editing %}<a class="btn ghost" href="{% url 'dashboard_projects' %}">Cancel</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-heading"><div class="section-heading"><h2>All projects</h2><input type="text" id="projectSearch" class="dashboard-search" placeholder="Search projects..."></div><input type="text" id="projectSearch" class="dashboard-search" placeholder="Search projects..."></div>
+  {% if items %}
+  <table>
+    <tr><th></th><th>Title</th><th>Category</th><th>Technologies</th><th>Links</th><th></th></tr>
+    {% for p in items %}
+    <tr class="project-row">
+      <td>{% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="">{% endif %}</td>
+      <td>{{ p.title }}</td>
+      <td><span class="badge">{{ p.category }}</span></td>
+      <td class="muted">{{ p.technologies }}</td>
+      <td>
+        {% if p.github_link %}<a href="{{ p.github_link }}" target="_blank">GitHub</a>{% endif %}
+        {% if p.live_link %}<a href="{{ p.live_link }}" target="_blank">Live</a>{% endif %}
+      </td>
+      <td class="actions">
+        <a class="btn small ghost" href="{% url 'dashboard_project_edit' p.pk %}">Edit</a>
+        <form class="inline" method="post" action="{% url 'dashboard_project_delete' p.pk %}" data-confirm="Delete this project?">{% csrf_token %}
+          <button class="btn small red" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">Abhi koi project nahi hai. Upar se add karein.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("projectSearch");
+    const rows = document.querySelectorAll(".project-row");
+
+    if (search) {
+        search.addEventListener("input", function () {
+            const value = search.value.toLowerCase();
+
+            rows.forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().includes(value) ? "" : "none";
+            });
+        });
+    }
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("projectSearch");
+    const rows = document.querySelectorAll(".project-row");
+
+    if (search) {
+        search.addEventListener("input", function () {
+            const value = search.value.toLowerCase();
+
+            rows.forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().includes(value) ? "" : "none";
+            });
+        });
+    }
+});
+</script>

@@ -1,0 +1,34 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ counts.projects }}</b><span>Projects</span></div>
+  <div class="stat"><b>{{ counts.skills }}</b><span>Skills</span></div>
+  <div class="stat"><b>{{ counts.education }}</b><span>Education</span></div>
+  <div class="stat"><b>{{ counts.experience }}</b><span>Experience</span></div>
+  <div class="stat"><b>{{ counts.messages }}</b><span>Messages</span></div>
+  <div class="stat"><b>{{ counts.unread }}</b><span>Unread</span></div>
+</div>
+
+<div class="card">
+  <h2>Recent messages</h2>
+  {% if recent %}
+  <table>
+    <tr><th>Name</th><th>Email</th><th>Message</th><th>Status</th></tr>
+    {% for m in recent %}
+    <tr>
+      <td>{{ m.name }}</td>
+      <td>{{ m.email }}</td>
+      <td>{{ m.message|truncatechars:60 }}</td>
+      <td>{% if m.is_read %}<span class="badge">Read</span>{% else %}<span class="badge new">New</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:14px"><a href="{% url 'dashboard_messages' %}">View all messages</a></p>
+  {% else %}
+  <p class="empty">Abhi koi message nahi aaya.</p>
+  {% endif %}
+</div>
+{% endblock %}

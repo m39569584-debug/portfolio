@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} | Naeema</title>
+<link rel="stylesheet" href="{% static 'dashboard/dashboard.css' %}">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{% url 'dashboard_overview' %}"><span>&#9670;</span> Naeema<small>Panel</small></a>
+  <nav>
+    <a href="{% url 'dashboard_overview' %}" class="{% if request.resolver_match.url_name == 'dashboard_overview' %}active{% endif %}">Overview</a>
+    <a href="{% url 'dashboard_profile' %}" class="{% if 'profile' in request.resolver_match.url_name %}active{% endif %}">Profile</a>
+    <a href="{% url 'dashboard_skills' %}" class="{% if 'skill' in request.resolver_match.url_name %}active{% endif %}">Skills</a>
+    <a href="{% url 'dashboard_projects' %}" class="{% if 'project' in request.resolver_match.url_name %}active{% endif %}">Projects</a>
+    <a href="{% url 'dashboard_education' %}" class="{% if 'education' in request.resolver_match.url_name %}active{% endif %}">Education</a>
+    <a href="{% url 'dashboard_experience' %}" class="{% if 'experience' in request.resolver_match.url_name %}active{% endif %}">Experience</a>
+    <a href="{% url 'dashboard_messages' %}" class="{% if 'message' in request.resolver_match.url_name %}active{% endif %}">Messages</a>
+  </nav>
+  <div class="side-bottom">
+    <a href="{% url 'home' %}" target="_blank">View Portfolio</a>
+    <form method="post" action="{% url 'dashboard_logout' %}">{% csrf_token %}
+      <button type="submit" class="link-btn">Logout</button>
+    </form>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button id="menuBtn" class="menu-btn" aria-label="Menu">&#9776;</button>
+    <h1>{% block heading %}Dashboard{% endblock %}</h1>
+    <span class="user">Hi, {{ request.user.username }}</span>
+  </header>
+
+  <div class="content">
+    {% if messages %}{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script src="{% static 'dashboard/dashboard.js' %}"></script>
+</body>
+</html>

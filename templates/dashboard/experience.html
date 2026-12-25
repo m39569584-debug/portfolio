@@ -1,0 +1,98 @@
+﻿{% extends "dashboard/base.html" %}
+{% block title %}Experience Management{% endblock %}
+{% block heading %}Experience Management{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat">
+    <b>{{ items|length }}</b>
+    <span>Total Experience Records</span>
+  </div>
+</div>
+
+<div class="card journey-form-card">
+  <div class="section-heading">
+    <h2>{% if editing %}Edit Experience{% else %}Add New Experience{% endif %}</h2>
+    <span class="badge new">Experience Manager</span>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">
+      {% if editing %}Update Experience{% else %}+ Add Experience{% endif %}
+    </button>
+    {% if editing %}
+      <a class="btn ghost" href="{% url 'dashboard_experience' %}">Cancel</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-heading">
+    <h2>My Professional Experience</h2>
+    <input type="text" id="experienceSearch" class="dashboard-search"
+           placeholder="Search experience...">
+  </div>
+
+  {% if items %}
+  <div class="skills-table-wrap">
+    <table id="experienceTable">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Company</th>
+          <th>Period</th>
+          <th>Details</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for x in items %}
+        <tr class="experience-row">
+          <td><strong>{{ x.role }}</strong></td>
+          <td>{{ x.company }}</td>
+          <td><span class="badge">{{ x.start }} - {{ x.end|default:"Present" }}</span></td>
+          <td class="muted">{{ x.description|truncatechars:70 }}</td>
+          <td class="actions">
+            <a class="btn small ghost" href="{% url 'dashboard_experience_edit' x.pk %}">Edit</a>
+            <form class="inline" method="post"
+                  action="{% url 'dashboard_experience_delete' x.pk %}"
+                  data-confirm="Delete this experience record?">
+              {% csrf_token %}
+              <button class="btn small red" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p id="noExperienceFound" class="empty" style="display:none">No matching experience found.</p>
+  {% else %}
+  <p class="empty">Abhi koi experience record nahi hai. Upar se add karein.</p>
+  {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const search = document.getElementById("experienceSearch");
+  const rows = document.querySelectorAll(".experience-row");
+  const empty = document.getElementById("noExperienceFound");
+
+  if (!search) return;
+
+  search.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let count = 0;
+
+    rows.forEach(row => {
+      const match = row.textContent.toLowerCase().includes(query);
+      row.style.display = match ? "" : "none";
+      if (match) count++;
+    });
+
+    if (empty) empty.style.display = count === 0 ? "block" : "none";
+  });
+});
+</script>
+{% endblock %}

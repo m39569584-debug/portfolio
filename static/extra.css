@@ -1,0 +1,87 @@
+
+/* About tasveer */
+#about .about-one .about-image { height: 340px !important; }
+#about .about-one .about-image img { transform: none !important; object-fit: cover !important; object-position: center !important; }
+#about .about-one:hover .about-image img { transform: scale(1.04) !important; }
+
+/* Light mode */
+html[data-theme="light"] body { background: #f3f7f4 !important; color: #12211a !important; }
+html[data-theme="light"] nav { background: rgba(255,255,255,.94) !important; border-bottom: 1px solid rgba(0,0,0,.08) !important; box-shadow: 0 4px 18px rgba(0,0,0,.06) !important; }
+html[data-theme="light"] #menu a { color: #12211a !important; }
+html[data-theme="light"] #menu a.cta { color: #0f7a52 !important; border-color: #0f7a52 !important; }
+html[data-theme="light"] #themeBtn, html[data-theme="light"] #menuBtn { color: #12211a !important; border-color: rgba(0,0,0,.3) !important; background: transparent !important; }
+html[data-theme="light"] .hero { background: linear-gradient(135deg, #eaf3ee 0%, #f7eaf2 55%, #e2f3f1 100%) !important; }
+html[data-theme="light"] .hero h1, html[data-theme="light"] .hero h2, html[data-theme="light"] .hello { color: #12211a !important; }
+html[data-theme="light"] .hero .lead { color: #3b4d43 !important; }
+html[data-theme="light"] .btn.ghost { color: #0f7a52 !important; border-color: #0f7a52 !important; background: transparent !important; }
+html[data-theme="light"] .social a { color: #0f7a52 !important; }
+html[data-theme="light"] .section { background: transparent !important; }
+html[data-theme="light"] .title { color: #12211a !important; }
+html[data-theme="light"] .card, html[data-theme="light"] .scard, html[data-theme="light"] .project, html[data-theme="light"] .tl, html[data-theme="light"] #about .about-one { background: #ffffff !important; border: 1px solid rgba(0,0,0,.1) !important; color: #12211a !important; box-shadow: 0 6px 20px rgba(0,0,0,.06) !important; }
+html[data-theme="light"] .card h4, html[data-theme="light"] .scard h4, html[data-theme="light"] .tl h4, html[data-theme="light"] .project h4 { color: #12211a !important; }
+html[data-theme="light"] .card p, html[data-theme="light"] .scard p, html[data-theme="light"] .tl p, html[data-theme="light"] .about p, html[data-theme="light"] .sk p, html[data-theme="light"] .info p { color: #3b4d43 !important; }
+html[data-theme="light"] .project small { color: #7a5c14 !important; }
+html[data-theme="light"] .pbtn.ghost { color: #0f7a52 !important; border-color: #0f7a52 !important; }
+html[data-theme="light"] .pbtn.off { color: #6b7d73 !important; }
+html[data-theme="light"] .filters button { color: #12211a !important; border-color: rgba(0,0,0,.25) !important; }
+html[data-theme="light"] .filters button.on { color: #ffffff !important; }
+html[data-theme="light"] .contact input, html[data-theme="light"] .contact textarea { background: #ffffff !important; color: #12211a !important; border: 1px solid rgba(0,0,0,.2) !important; }
+html[data-theme="light"] .sitefoot { background: #e5eee8 !important; color: #12211a !important; }
+html[data-theme="light"] .sitefoot a, html[data-theme="light"] .sitefoot p, html[data-theme="light"] .sitefoot h5, html[data-theme="light"] .foot-name, html[data-theme="light"] .foot-bottom { color: #12211a !important; }
+
+/* SPIN-OFF START */
+.card::after { display: none !important; animation: none !important; content: none !important; }
+.card::before { display: none !important; animation: none !important; content: none !important; }
+.scard::after { display: none !important; animation: none !important; content: none !important; }
+.scard::before { display: none !important; animation: none !important; content: none !important; }
+/* SPIN-OFF END */
+
+/* FINAL IMAGE SIZE AND PREMIUM EMERALD GLOW */
+.hero .photo {
+    width: calc(var(--s) * .48) !important;
+    height: calc(var(--s) * .48) !important;
+    margin: calc(var(--s) * -.24) !important;
+    background: conic-gradient(
+        #087F68,
+        #D9824B,
+        #D9E2D8,
+        #087F68
+    ) !important;
+    box-shadow:
+        0 0 28px rgba(8,127,104,.40),
+        0 0 55px rgba(217,130,75,.22) !important;
+}
+
+.hero .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+}
+
+#about .about-image {
+    height: 430px !important;
+    min-height: 430px !important;
+    max-height: 430px !important;
+}
+
+#about .about-image img {
+    height: 100% !important;
+    min-height: 430px !important;
+    max-height: 430px !important;
+    width: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+}
+
+@media(max-width:800px) {
+    #about .about-image {
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+    }
+    #about .about-image img {
+        min-height: 300px !important;
+        max-height: 300px !important;
+    }
+}

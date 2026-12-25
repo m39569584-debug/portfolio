@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather App | Naeema</title>
+<style>
+:root{--bg:#050816;--bg2:#0b1226;--card:#0e1730;--text:#e6edf7;--muted:#93a4bd;--cyan:#22d3ee;--violet:#a78bfa;--line:rgba(255,255,255,.1);--red:#ef4444;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.12),transparent 40%),radial-gradient(circle at 90% 80%,rgba(167,139,250,.1),transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.wrap{max-width:560px;margin:0 auto}
+.back{display:inline-block;color:var(--cyan);text-decoration:none;margin-bottom:18px}
+h1{font-size:30px;margin-bottom:4px}.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04121c;font-weight:600;border:0;border-radius:10px;padding:12px 20px}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:5px 14px}
+.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.row{display:flex;gap:10px;align-items:center}.muted{color:var(--muted)}
+.big{font-size:64px;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.now{text-align:center}.ico{font-size:70px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stats div{background:var(--bg2);border-radius:12px;padding:12px;text-align:center}.stats b{display:block;font-size:18px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.day{background:var(--bg2);border-radius:12px;padding:12px 4px;text-align:center;font-size:14px}
+.day span{display:block;font-size:26px}.err{color:var(--red);margin-top:10px}.cities{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:480px){.days{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><div class="wrap">
+<a class="back" href="/">&larr; Back to Portfolio</a>
+<h1>Weather App</h1><p class="sub">Live weather for any city in the world.</p>
+<div class="card"><form id="f" class="row"><input id="q" placeholder="Enter a city, e.g. Lahore" required><button class="btn" type="submit">Search</button></form>
+<div class="cities"><button class="ghost" data-c="Lahore">Lahore</button><button class="ghost" data-c="Karachi">Karachi</button><button class="ghost" data-c="Islamabad">Islamabad</button><button class="ghost" data-c="Dubai">Dubai</button></div><p class="err" id="err"></p></div>
+<div class="card now" id="now" hidden><h2 id="city"></h2><div class="ico" id="ico"></div><div class="big" id="temp"></div><p class="muted" id="desc"></p>
+<div class="stats"><div><span class="muted">Humidity</span><b id="hum"></b></div><div><span class="muted">Wind</span><b id="wind"></b></div></div></div>
+<div class="card" id="fc" hidden><div class="days" id="days"></div></div>
+</div><script>
+var W={0:["Clear sky","\u2600\uFE0F"],1:["Mainly clear","\uD83C\uDF24\uFE0F"],2:["Partly cloudy","\u26C5"],3:["Overcast","\u2601\uFE0F"],45:["Fog","\uD83C\uDF2B\uFE0F"],48:["Fog","\uD83C\uDF2B\uFE0F"],51:["Light drizzle","\uD83C\uDF26\uFE0F"],53:["Drizzle","\uD83C\uDF26\uFE0F"],55:["Drizzle","\uD83C\uDF26\uFE0F"],61:["Light rain","\uD83C\uDF27\uFE0F"],63:["Rain","\uD83C\uDF27\uFE0F"],65:["Heavy rain","\uD83C\uDF27\uFE0F"],71:["Snow","\u2744\uFE0F"],73:["Snow","\u2744\uFE0F"],75:["Heavy snow","\u2744\uFE0F"],80:["Showers","\uD83C\uDF26\uFE0F"],81:["Showers","\uD83C\uDF27\uFE0F"],82:["Heavy showers","\uD83C\uDF27\uFE0F"],95:["Thunderstorm","\u26C8\uFE0F"],96:["Thunderstorm","\u26C8\uFE0F"],99:["Thunderstorm","\u26C8\uFE0F"]};
+function wc(c){return W[c]||["Cloudy","\u2601\uFE0F"]}
+var $=function(i){return document.getElementById(i)};
+function search(name){
+ $("err").textContent="Loading...";
+ fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(name)).then(function(r){return r.json()}).then(function(g){
+  if(!g.results){throw new Error("City not found")}
+  var p=g.results[0];
+  return fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.latitude+"&longitude="+p.longitude+"&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=5")
+   .then(function(r){return r.json()}).then(function(d){show(p,d)});
+ }).catch(function(e){$("err").textContent=e.message=="City not found"?"City not found. Check the spelling.":"Could not load weather. Check your internet.";$("now").hidden=true;$("fc").hidden=true});
+}
+function show(p,d){
+ $("err").textContent="";var c=d.current,w=wc(c.weather_code);
+ $("city").textContent=p.name+(p.country?", "+p.country:"");$("ico").textContent=w[1];$("temp").textContent=Math.round(c.temperature_2m)+"\u00B0C";
+ $("desc").textContent=w[0];$("hum").textContent=c.relative_humidity_2m+"%";$("wind").textContent=c.wind_speed_10m+" km/h";
+ var box=$("days");box.innerHTML="";
+ d.daily.time.forEach(function(t,i){var x=wc(d.daily.weather_code[i]),el=document.createElement("div");el.className="day";
+  el.innerHTML='<b></b><span></span>'+Math.round(d.daily.temperature_2m_max[i])+"\u00B0 / "+Math.round(d.daily.temperature_2m_min[i])+"\u00B0";
+  el.querySelector("b").textContent=new Date(t).toLocaleDateString("en",{weekday:"short"});el.querySelector("span").textContent=x[1];box.appendChild(el)});
+ $("now").hidden=false;$("fc").hidden=false;
+}
+$("f").onsubmit=function(e){e.preventDefault();search($("q").value.trim())};
+document.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){$("q").value=b.dataset.c;search(b.dataset.c)}});
+search("Lahore");
+</script></body></html>

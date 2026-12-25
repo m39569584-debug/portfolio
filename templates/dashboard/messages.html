@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block heading %}Messages{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Inbox</h2>
+  {% if items %}
+  <table>
+    <tr><th>From</th><th>Message</th><th>Date</th><th>Status</th><th></th></tr>
+    {% for m in items %}
+    <tr>
+      <td>{{ m.name }}<br><a href="mailto:{{ m.email }}">{{ m.email }}</a></td>
+      <td>{{ m.message|linebreaksbr }}</td>
+      <td class="muted">{{ m.created_at|date:"d M Y, H:i" }}</td>
+      <td>{% if m.is_read %}<span class="badge">Read</span>{% else %}<span class="badge new">New</span>{% endif %}</td>
+      <td class="actions">
+        <form class="inline" method="post" action="{% url 'dashboard_message_toggle' m.pk %}">{% csrf_token %}
+          <button class="btn small ghost" type="submit">{% if m.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+        </form>
+        <form class="inline" method="post" action="{% url 'dashboard_message_delete' m.pk %}" data-confirm="Delete this message?">{% csrf_token %}
+          <button class="btn small red" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">Abhi koi message nahi aaya.</p>
+  {% endif %}
+</div>
+{% endblock %}

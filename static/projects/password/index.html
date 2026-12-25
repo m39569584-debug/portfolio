@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Generator | Naeema</title>
+<style>
+:root{--bg:#050816;--bg2:#0b1226;--card:#0e1730;--text:#e6edf7;--muted:#93a4bd;--cyan:#22d3ee;--violet:#a78bfa;--line:rgba(255,255,255,.1);--red:#ef4444;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.12),transparent 40%),radial-gradient(circle at 90% 80%,rgba(167,139,250,.1),transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.wrap{max-width:560px;margin:0 auto}
+.back{display:inline-block;color:var(--cyan);text-decoration:none;margin-bottom:18px}
+h1{font-size:30px;margin-bottom:4px}.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04121c;font-weight:600;border:0;border-radius:10px;padding:12px 20px}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:5px 14px}
+.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.row{display:flex;gap:10px;align-items:center}.muted{color:var(--muted)}
+.out{display:flex;gap:10px}.out input{font-family:monospace;font-size:18px}.opts label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.opts input[type=checkbox]{width:20px;height:20px}.opts input[type=range]{padding:0;width:55%}.meter{height:8px;border-radius:8px;background:var(--bg2);overflow:hidden;margin:14px 0 4px}.meter b{display:block;height:100%;width:0;transition:.3s}
+</style></head><body><div class="wrap">
+<a class="back" href="/">&larr; Back to Portfolio</a>
+<h1>Password Generator</h1><p class="sub">Create strong, random passwords in one click.</p>
+<div class="card"><div class="out"><input id="out" readonly placeholder="Click Generate"><button class="btn" id="copy">Copy</button></div>
+<div class="meter"><b id="m"></b></div><span class="muted" id="ml"></span></div>
+<div class="card opts"><label>Length: <b id="lv">16</b><input type="range" id="len" min="6" max="32" value="16"></label>
+<label>Uppercase (A-Z)<input type="checkbox" id="up" checked></label><label>Lowercase (a-z)<input type="checkbox" id="lo" checked></label>
+<label>Numbers (0-9)<input type="checkbox" id="nu" checked></label><label>Symbols (!@#$)<input type="checkbox" id="sy" checked></label>
+<button class="btn" id="gen" style="width:100%;margin-top:16px">Generate password</button></div>
+</div><script>
+var $=function(i){return document.getElementById(i)};
+var S={up:"ABCDEFGHIJKLMNOPQRSTUVWXYZ",lo:"abcdefghijklmnopqrstuvwxyz",nu:"0123456789",sy:"!@#$%^&*()-_=+[]{};:,.?"};
+function gen(){
+ var pool="",must=[];
+ ["up","lo","nu","sy"].forEach(function(k){if($(k).checked){pool+=S[k];must.push(S[k])}});
+ if(!pool){$("out").value="";$("ml").textContent="Select at least one option";return}
+ var n=+$("len").value,a=new Uint32Array(n+must.length),res=[];crypto.getRandomValues(a);
+ must.forEach(function(s,i){res.push(s[a[i]%s.length])});
+ for(var i=res.length;i<n;i++)res.push(pool[a[i]%pool.length]);
+ for(var j=res.length-1;j>0;j--){var k=a[j]%(j+1),t=res[j];res[j]=res[k];res[k]=t}
+ $("out").value=res.join("");
+ var sc=Math.min(4,must.length+(n>=12?1:0)+(n>=20?1:0)-1),lab=["Weak","Fair","Good","Strong","Very strong"],col=["#ef4444","#f59e0b","#eab308","#22c55e","#22d3ee"];
+ sc=Math.max(0,sc);$("m").style.width=(sc+1)*20+"%";$("m").style.background=col[sc];$("ml").textContent=lab[sc];
+}
+$("len").oninput=function(){$("lv").textContent=this.value;gen()};
+["up","lo","nu","sy"].forEach(function(k){$(k).onchange=gen});
+$("gen").onclick=gen;
+$("copy").onclick=function(){var v=$("out").value;if(!v)return;
+ (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$("copy").textContent="Copied!"}).catch(function(){$("out").select();document.execCommand("copy");$("copy").textContent="Copied!"});
+ setTimeout(function(){$("copy").textContent="Copy"},1500)};
+gen();
+</script></body></html>

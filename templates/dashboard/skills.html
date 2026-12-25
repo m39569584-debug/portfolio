@@ -1,0 +1,129 @@
+﻿{% extends "dashboard/base.html" %}
+{% block title %}Skills Management{% endblock %}
+{% block heading %}Skills Management{% endblock %}
+
+{% block content %}
+
+<div class="stats">
+  <div class="stat">
+    <b>{{ items|length }}</b>
+    <span>Total Skills</span>
+  </div>
+  <div class="stat">
+    <b>{{ items|dictsort:"category"|length }}</b>
+    <span>Managed Skills</span>
+  </div>
+</div>
+
+<div class="card skills-form-card">
+  <div class="section-heading">
+    <h2>{% if editing %}Edit Skill{% else %}Add New Skill{% endif %}</h2>
+    <span class="badge new">Skill Manager</span>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button class="btn" type="submit">
+      {% if editing %}Update Skill{% else %}+ Add Skill{% endif %}
+    </button>
+
+    {% if editing %}
+      <a class="btn ghost" href="{% url 'dashboard_skills' %}">Cancel</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-heading">
+    <h2>My Technical Skills</h2>
+    <input type="text" id="skillSearch" class="dashboard-search"
+           placeholder="Search skills...">
+  </div>
+
+  {% if items %}
+  <div class="skills-table-wrap">
+    <table id="skillsTable">
+      <thead>
+        <tr>
+          <th>Skill Name</th>
+          <th>Category</th>
+          <th>Proficiency</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for s in items %}
+        <tr class="skill-row">
+          <td><strong>{{ s.name }}</strong></td>
+
+          <td>
+            <span class="badge
+              {% if s.category == 'Frontend' %}new{% endif %}">
+              {{ s.category }}
+            </span>
+          </td>
+
+          <td>
+            <div class="skill-level">
+              <div class="bar">
+                <b style="width:{{ s.level }}%"></b>
+              </div>
+              <strong>{{ s.level }}%</strong>
+            </div>
+          </td>
+
+          <td class="actions">
+            <a class="btn small ghost"
+               href="{% url 'dashboard_skill_edit' s.pk %}">Edit</a>
+
+            <form class="inline" method="post"
+                  action="{% url 'dashboard_skill_delete' s.pk %}"
+                  data-confirm="Are you sure you want to delete this skill?">
+              {% csrf_token %}
+              <button class="btn small red" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p id="noSkillsFound" class="empty" style="display:none">
+    No matching skills found.
+  </p>
+
+  {% else %}
+    <p class="empty">Abhi koi skill add nahi ki gayi. Upar se apni first skill add karein.</p>
+  {% endif %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const search = document.getElementById("skillSearch");
+  const rows = document.querySelectorAll(".skill-row");
+  const empty = document.getElementById("noSkillsFound");
+
+  if (!search) return;
+
+  search.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+
+    rows.forEach(function (row) {
+      const match = row.textContent.toLowerCase().includes(query);
+      row.style.display = match ? "" : "none";
+      if (match) visible++;
+    });
+
+    if (empty) {
+      empty.style.display = visible === 0 ? "block" : "none";
+    }
+  });
+});
+</script>
+
+{% endblock %}

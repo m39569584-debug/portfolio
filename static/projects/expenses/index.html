@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense Tracker | Naeema</title>
+<style>
+:root{--bg:#050816;--bg2:#0b1226;--card:#0e1730;--text:#e6edf7;--muted:#93a4bd;--cyan:#22d3ee;--violet:#a78bfa;--line:rgba(255,255,255,.1);--red:#ef4444;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.12),transparent 40%),radial-gradient(circle at 90% 80%,rgba(167,139,250,.1),transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.wrap{max-width:560px;margin:0 auto}
+.back{display:inline-block;color:var(--cyan);text-decoration:none;margin-bottom:18px}
+h1{font-size:30px;margin-bottom:4px}.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--cyan)}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04121c;font-weight:600;border:0;border-radius:10px;padding:12px 20px}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:5px 14px}
+.ghost.on,.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.row{display:flex;gap:10px;align-items:center}
+.muted{color:var(--muted)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.box b{display:block;font-size:18px}.in b{color:var(--green)}.out b{color:var(--red)}
+form{display:grid;gap:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border:0}.tx small{display:block;color:var(--muted)}.plus{color:var(--green)}.minus{color:var(--red)}
+.x{background:none;border:0;color:var(--muted);font-size:20px;margin-left:10px}
+</style></head><body><div class="wrap">
+<a class="back" href="/">&larr; Back to Portfolio</a>
+<h1>Expense Tracker</h1><p class="sub">Know where your money goes.</p>
+<div class="sum"><div class="box"><span class="muted">Balance</span><b id="bal">0</b></div><div class="box in"><span class="muted">Income</span><b id="inc">0</b></div><div class="box out"><span class="muted">Expense</span><b id="exp">0</b></div></div>
+<div class="card"><form id="f"><input id="d" placeholder="Description (e.g. Groceries)" required>
+<div class="two"><input id="a" type="number" min="1" placeholder="Amount (Rs)" required><select id="t"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<button class="btn" type="submit">Add transaction</button></form></div>
+<div class="card"><div id="list"></div></div>
+</div><script>
+var tx=[];try{tx=JSON.parse(localStorage.getItem("tx")||"[]")}catch(e){}
+function save(){try{localStorage.setItem("tx",JSON.stringify(tx))}catch(e){}}
+function rs(n){return "Rs "+n.toLocaleString()}
+function render(){
+ var i=0,o=0,list=document.getElementById("list");list.innerHTML="";
+ tx.forEach(function(t,idx){
+  if(t.type=="income")i+=t.amount;else o+=t.amount;
+  var d=document.createElement("div");d.className="tx";
+  d.innerHTML='<div><span></span><small></small></div><div><b class="'+(t.type=="income"?"plus":"minus")+'">'+(t.type=="income"?"+":"-")+rs(t.amount)+'</b><button class="x">&times;</button></div>';
+  d.querySelector("span").textContent=t.desc;d.querySelector("small").textContent=t.date;
+  d.querySelector(".x").onclick=function(){tx.splice(idx,1);save();render()};
+  list.insertBefore(d,list.firstChild)});
+ if(!tx.length)list.innerHTML='<p class="muted">No transactions yet.</p>';
+ document.getElementById("inc").textContent=rs(i);document.getElementById("exp").textContent=rs(o);document.getElementById("bal").textContent=rs(i-o);
+}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+ tx.push({desc:document.getElementById("d").value.trim(),amount:+document.getElementById("a").value,type:document.getElementById("t").value,date:new Date().toLocaleDateString()});
+ this.reset();save();render()};
+render();
+</script></body></html>

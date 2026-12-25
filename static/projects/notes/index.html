@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes App | Naeema</title>
+<style>
+:root{--bg:#050816;--bg2:#0b1226;--card:#0e1730;--text:#e6edf7;--muted:#93a4bd;--cyan:#22d3ee;--violet:#a78bfa;--line:rgba(255,255,255,.1);--red:#ef4444;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at 15% 10%,rgba(34,211,238,.12),transparent 40%),radial-gradient(circle at 90% 80%,rgba(167,139,250,.1),transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.wrap{max-width:900px;margin:0 auto}
+.back{display:inline-block;color:var(--cyan);text-decoration:none;margin-bottom:18px}
+h1{font-size:30px;margin-bottom:4px}.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan)}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04121c;font-weight:600;border:0;border-radius:10px;padding:12px 20px}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:5px 14px}
+.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.row{display:flex;gap:10px;align-items:center}.muted{color:var(--muted)}
+.top{display:flex;gap:10px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.note{border-radius:16px;padding:16px;color:#0b1226;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.note input,.note textarea{background:transparent;border:0;padding:0;color:#0b1226;font-weight:600}.note textarea{font-weight:400;flex:1;resize:none;min-height:80px}
+.note input::placeholder,.note textarea::placeholder{color:rgba(11,18,38,.5)}.note .bar{display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px}.dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(11,18,38,.4);padding:0}.del{background:none;border:0;color:#7f1d1d;font-size:20px}
+</style></head><body><div class="wrap">
+<a class="back" href="/">&larr; Back to Portfolio</a>
+<h1>Notes App</h1><p class="sub">Capture ideas. Everything is saved in your browser.</p>
+<div class="top"><input id="s" placeholder="Search notes..."><button class="btn" id="add">+ New</button></div><div class="grid" id="grid"></div>
+</div><script>
+var C=["#67e8f9","#c4b5fd","#86efac","#fde68a","#fca5a5"],notes=[];
+try{notes=JSON.parse(localStorage.getItem("notes")||"[]")}catch(e){}
+function save(){try{localStorage.setItem("notes",JSON.stringify(notes))}catch(e){}}
+function render(){
+ var q=document.getElementById("s").value.toLowerCase(),g=document.getElementById("grid");g.innerHTML="";
+ var list=notes.filter(function(n){return(n.t+" "+n.b).toLowerCase().indexOf(q)>-1});
+ if(!list.length)g.innerHTML='<p class="muted">No notes yet. Click "+ New".</p>';
+ list.forEach(function(n){
+  var d=document.createElement("div");d.className="note";d.style.background=n.c;
+  d.innerHTML='<input placeholder="Title"><textarea placeholder="Write something..."></textarea><div class="bar"><div class="dots"></div><button class="del" title="Delete">&times;</button></div>';
+  var i=d.querySelector("input"),t=d.querySelector("textarea");i.value=n.t;t.value=n.b;
+  i.oninput=function(){n.t=i.value;save()};t.oninput=function(){n.b=t.value;save()};
+  C.forEach(function(c){var b=document.createElement("button");b.className="dot";b.style.background=c;b.onclick=function(){n.c=c;save();render()};d.querySelector(".dots").appendChild(b)});
+  d.querySelector(".del").onclick=function(){notes=notes.filter(function(x){return x!==n});save();render()};
+  g.appendChild(d)});
+}
+document.getElementById("add").onclick=function(){notes.unshift({t:"",b:"",c:C[notes.length%C.length]});save();document.getElementById("s").value="";render()};
+document.getElementById("s").oninput=render;render();
+</script></body></html>
